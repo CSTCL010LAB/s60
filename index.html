@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>S50 — Наркомсвязь СССР</title>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#6b6b6b;--hi:#aaaaaa;--lo:#333333;--dk:#000;--light:#8a8a8a;--shadow:#1a1a1a;
+  --title:#8B0000;--title2:#5a0000;--sel:#8B0000;--seltext:#ffffff;--gold:#C9A227;--winface:#6b6b6b;
+}
+html,body{height:100%;overflow:hidden}
+body{font-family:"Helvetica","Arial Black",sans-serif;font-size:12px;color:#000;background:#333;font-weight:bold;}
+.raised{box-shadow:inset -2px -2px 0 #000,inset 2px 2px 0 #fff,inset -3px -3px 0 var(--lo),inset 3px 3px 0 var(--light)}
+.sunken{box-shadow:inset -2px -2px 0 #fff,inset 2px 2px 0 #000,inset -3px -3px 0 var(--light),inset 3px 3px 0 var(--shadow)}
+.titlebar{
+  background:linear-gradient(90deg,var(--title),var(--title2));color:#fff;font-weight:900;font-size:13px;
+  letter-spacing:1px;text-transform:uppercase;padding:4px 6px;display:flex;align-items:center;gap:6px;
+  user-select:none;flex-shrink:0;border-bottom:3px solid var(--gold);
+}
+.titlebar-text{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.titlebar-clock{font-family:"Courier New",monospace;font-size:13px;color:var(--gold);font-weight:bold;margin-left:8px;text-shadow:0 0 3px rgba(201,162,39,.7);}
+.w98-input{
+  background:#c4c4c4;border:none;outline:none;font-family:"Courier New",monospace;font-size:12px;font-weight:bold;
+  padding:3px 5px;box-shadow:inset -2px -2px 0 var(--light),inset 2px 2px 0 var(--shadow),inset -3px -3px 0 #fff,inset 3px 3px 0 #000;
+}
+.w98-btn{
+  background:var(--bg);font-family:inherit;font-size:11px;font-weight:900;text-transform:uppercase;
+  padding:3px 10px;min-width:80px;cursor:pointer;border:none;
+  box-shadow:inset -2px -2px 0 #000,inset 2px 2px 0 #fff,inset -3px -3px 0 var(--lo),inset 3px 3px 0 var(--light);
+}
+.w98-btn:active{box-shadow:inset -2px -2px 0 #fff,inset 2px 2px 0 #000,inset -3px -3px 0 var(--light),inset 3px 3px 0 var(--shadow);padding:4px 9px 2px 11px}
+.w98-btn.primary{background:linear-gradient(180deg,#a00,#8B0000);color:#fff;border:1px solid var(--gold)}
+.main-win{position:absolute;inset:8px;background:var(--bg);display:flex;flex-direction:column;box-shadow:inset -2px -2px 0 #000,inset 2px 2px 0 #fff,inset -3px -3px 0 var(--lo),inset 3px 3px 0 var(--light);border:3px solid var(--gold);}
+.menubar{background:var(--title);padding:0;display:flex;flex-shrink:0;border-bottom:2px solid var(--gold);}
+.menubar-item{padding:4px 12px;cursor:pointer;user-select:none;color:#fff;font-weight:900;text-transform:uppercase;letter-spacing:.5px;}
+.menubar-item:hover,.menubar-item.open{background:#000;color:var(--gold)}
+.dropdown{display:none;position:absolute;top:100%;left:0;background:var(--bg);min-width:200px;z-index:100;border:2px solid var(--gold);padding:2px 0;}
+.dd-item{padding:4px 24px 4px 28px;cursor:pointer;white-space:nowrap;font-weight:bold}.dd-item:hover{background:var(--title);color:var(--gold)}
+.dd-sep{height:2px;margin:2px 0;background:var(--lo);border-bottom:1px solid var(--hi)}
+.connect-bar{background:var(--bg);padding:6px 8px;display:flex;align-items:center;gap:8px;flex-shrink:0;border-bottom:2px solid var(--lo);}
+.connect-bar label{white-space:nowrap;font-size:12px;font-weight:900;text-transform:uppercase}
+.chat-pane{display:flex;flex:1;overflow:hidden;margin:2px}
+.chat-area{
+  flex:1;background:#d4d4d4;overflow-y:auto;padding:6px;font-size:13px;line-height:1.5;
+  font-family:"Courier New",monospace;font-weight:bold;
+  box-shadow:inset -2px -2px 0 var(--light),inset 2px 2px 0 var(--shadow),inset -3px -3px 0 #fff,inset 3px 3px 0 #000;
+}
+.chat-area::-webkit-scrollbar{width:18px}.chat-area::-webkit-scrollbar-track{background:#444;border:1px solid #222}.chat-area::-webkit-scrollbar-thumb{background:#666;border:2px outset #888}
+.user-list{width:140px;background:#d4d4d4;overflow-y:auto;margin-left:2px;border-left:2px solid var(--lo);flex-shrink:0;}
+.user-list-header{background:var(--title);color:var(--gold);padding:3px 4px;font-weight:900;text-transform:uppercase;letter-spacing:1px;border-bottom:2px solid var(--gold);position:sticky;top:0;font-size:11px;}
+.user-list-item{padding:2px 4px;display:flex;align-items:center;gap:4px;font-size:11px;font-weight:bold}
+.msg-line{padding:1px 0;border-bottom:1px dotted #999}.msg-ts{color:#444}.msg-nick{font-weight:900}.msg-sys{color:var(--title);font-weight:900}.msg-recalled{color:#555;font-style:italic}.msg-join{color:#005500}.msg-leave{color:var(--title)}
+.input-bar{display:flex;gap:4px;padding:6px;align-items:center;flex-shrink:0;border-top:2px solid var(--lo)}
+.input-bar .w98-input{flex:1;height:24px;font-size:13px}
+.statusbar{display:flex;padding:2px;gap:2px;flex-shrink:0;background:var(--bg);border-top:2px solid var(--gold);}
+.statusbar-section{padding:2px 8px;flex-shrink:0;font-weight:bold;box-shadow:inset -1px -1px 0 var(--light),inset 1px 1px 0 var(--shadow);}
+.statusbar-section.grow{flex:1}
+.statusbar-motto{color:var(--gold);font-weight:900;text-transform:uppercase;letter-spacing:1px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
+.statusbar-motto::before{content:"☭ ";color:#fff}
+.titlebar::before{content:'';display:inline-block;width:16px;height:16px;background:radial-gradient(circle at 30% 30%, var(--gold) 10%, transparent 11%),linear-gradient(45deg, var(--gold) 25%, transparent 25%),linear-gradient(-45deg, var(--gold) 25%, transparent 25%);border:1px solid #fff;box-shadow:0 0 3px #000;}
+.reconnect-banner{background:var(--gold);color:#000;padding:3px 8px;font-size:12px;text-align:center;flex-shrink:0;cursor:pointer;display:none;font-weight:900;text-transform:uppercase;border-bottom:2px solid #000;}
+.dialog-overlay{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.7);}
+.dialog-overlay.show{display:flex}
+.dialog-win{background:var(--bg);min-width:300px;border:3px solid var(--gold);box-shadow:inset -2px -2px 0 #000,inset 2px 2px 0 #fff,inset -3px -3px 0 var(--lo),inset 3px 3px 0 var(--light);}
+.dialog-title{background:linear-gradient(90deg,var(--title),var(--title2));color:#fff;font-weight:900;padding:4px;text-transform:uppercase;border-bottom:2px solid var(--gold);}
+.dialog-body{padding:16px}.dialog-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}.dialog-row label{width:80px;text-align:right;flex-shrink:0;font-weight:bold}.dialog-row .w98-input{flex:1;height:22px}.dialog-btns{display:flex;justify-content:center;gap:8px;margin-top:14px}
+</style>
+</head>
+<body>
+
+<div class="main-win">
+  <div class="titlebar"><span class="titlebar-text" id="winTitle">S50 — НАРКОМСВЯЗЬ СССР</span><span class="titlebar-clock" id="titleClock">00:00</span></div>
+  <div class="menubar" id="menubar">
+    <div class="menubar-item" data-menu="room">Связь
+      <div class="dropdown"><div class="dd-item" onclick="showChangeRoom()">Сменить сектор</div><div class="dd-sep"></div><div class="dd-item" onclick="toggleUserList()">Личный состав</div></div>
+    </div>
+    <div class="menubar-item" data-menu="msg">Архив
+      <div class="dropdown"><div class="dd-item" onclick="clearChat()">Очистить журнал</div></div>
+    </div>
+  </div>
+  <div class="connect-bar">
+    <label>Позывной:</label><input class="w98-input nick-input" id="nickInput" type="text">
+    <label>Сектор:</label><input class="w98-input room-input" id="roomInput" value="ЦЕНТР">
+    <button class="w98-btn primary connect-btn" id="connectBtn" onclick="doConnect()">ВХОД</button>
+    <button class="w98-btn primary" id="disconnectBtn" onclick="doDisconnect()" style="display:none">ВЫХОД</button>
+  </div>
+  <div class="reconnect-banner" id="reconnectBar" onclick="tryReconnect()">КАНАЛ СВЯЗИ ПРЕРВАН! НАЖМИТЕ ДЛЯ ВОССТАНОВЛЕНИЯ.</div>
+  <div class="chat-pane">
+    <div class="chat-area" id="msgArea"></div>
+    <div class="user-list" id="userList"><div class="user-list-header">Личный состав</div><div id="userListBody"></div></div>
+  </div>
+  <div class="input-bar">
+    <input class="w98-input" id="chatInput" type="text" placeholder="ВВЕДИТЕ ШИФРОВКУ..." onkeydown="if(event.key==='Enter'){event.preventDefault();sendMsg()}" oninput="onChatInput()">
+    <button class="w98-btn primary" id="sendBtn" onclick="sendMsg()">ОТПРАВИТЬ</button>
+  </div>
+  <div class="statusbar">
+    <div class="statusbar-section grow" id="sbStatus"><span style="color:var(--lo)">●</span> ОЖИДАНИЕ</div>
+    <div class="statusbar-section" id="sbRoom">СЕКТОР: ЦЕНТР</div>
+    <div class="statusbar-section" id="sbUsers">0 ЕДИНИЦ</div>
+    <div class="statusbar-section statusbar-motto" id="sbMotto">СТАЛИНСКАЯ КОНСТИТУЦИЯ — САМАЯ ДЕМОКРАТИЧЕСКАЯ В МИРЕ!</div>
+  </div>
+</div>
+
+<div class="dialog-overlay" id="changeRoomOverlay">
+  <div class="dialog-win">
+    <div class="dialog-title">Смена сектора</div>
+    <div class="dialog-body">
+      <div class="dialog-row"><label>Сектор:</label><input class="w98-input" id="newRoomInput" type="text" onkeydown="if(event.key==='Enter')doChangeRoom()"></div>
+      <div class="dialog-btns"><button class="w98-btn primary" onclick="doChangeRoom()">OK</button><button class="w98-btn" onclick="hideChangeRoom()">ОТМЕНА</button></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const PFX='s50-stalin-v1-';
+const ICE=[{urls:'stun:stun.l.google.com:19302'}];
+const S={peer:null,conns:[],hostConn:null,isHost:false,room:'',nick:'',myHue:0,myId:'',online:new Map(),peerReady:false};
+
+// ===== 电报音效模块 =====
+const AudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+function playTick(freq=800, duration=0.03) {
+  if (!AudioCtx || AudioCtx.state === 'suspended') AudioCtx.resume();
+  const o = AudioCtx.createOscillator();
+  const g = AudioCtx.createGain();
+  o.connect(g); g.connect(AudioCtx.destination);
+  o.frequency.value = freq; o.type = 'square';
+  g.gain.setValueAtTime(0.1, AudioCtx.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001, AudioCtx.currentTime + duration);
+  o.start(); o.stop(AudioCtx.currentTime + duration);
+}
+function playTypeSound() { playTick(600 + Math.random() * 400, 0.02); }
+function playClickSound() { playTick(300, 0.05); }
+
+function $(id){return document.getElementById(id)}
+function setupMenus(){document.querySelectorAll('.menubar-item').forEach(item=>{item.onclick=e=>{e.stopPropagation();const was=item.classList.contains('open');closeAllMenus();if(!was)item.classList.add('open')}})}
+function closeAllMenus(){document.querySelectorAll('.menubar-item.open').forEach(i=>i.classList.remove('open'))}
+function showChangeRoom(){playClickSound();closeAllMenus();$('newRoomInput').value=S.room;$('changeRoomOverlay').classList.add('show');$('newRoomInput').focus()}
+function hideChangeRoom(){playClickSound();$('changeRoomOverlay').classList.remove('show')}
+function doChangeRoom(){playClickSound();const nr=$('newRoomInput').value.trim().toUpperCase().replace(/[^A-ZА-Я0-9_-]/g,'');if(!nr){toast('ВВЕДИТЕ СЕКТОР');return}if(nr===S.room){hideChangeRoom();return}disconnect();S.room=nr;$('roomInput').value=nr;localStorage.setItem('s50-room',nr);hideChangeRoom();doConnect();}
+function clearChat(){playClickSound();closeAllMenus();$('msgArea').innerHTML=''}
+function toggleUserList(){playClickSound();closeAllMenus();const u=$('userList');u.style.display=u.style.display==='none'?'':'none'}
+
+(function(){
+  const sn=localStorage.getItem('s50-nick');$('nickInput').value=sn||'ТОВАРИЩ_'+Math.random().toString(36).slice(2,6).toUpperCase();
+  const sr=localStorage.getItem('s50-room');if(sr)$('roomInput').value=sr;
+  setupMenus();updateClock();setInterval(updateClock,1000);
+  document.addEventListener('click',()=>{closeAllMenus();$('ctxMenu').style.display='none'});
+  document.addEventListener('keydown',e=>{if(e.ctrlKey&&e.key==='r'){e.preventDefault();showChangeRoom()}});
+  document.body.addEventListener('mousedown', () => { if(AudioCtx.state === 'suspended') AudioCtx.resume(); }, { once: true });
+})();
+
+function updateClock(){$('titleClock').textContent=new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}
+function doConnect(){playClickSound();const nick=$('nickInput').value.trim().toUpperCase();const room=$('roomInput').value.trim().toUpperCase();if(!nick||!room)return;S.nick=nick;S.room=room;S.myHue=Math.floor(Math.random()*30);localStorage.setItem('s50-nick',nick);localStorage.setItem('s50-room',room);$('connectBtn').disabled=true;$('connectBtn').textContent='СОЕДИНЕНИЕ...';tryAsHost(PFX+room);}
+function tryAsHost(hid){const peer=new Peer(hid,{config:{iceServers:ICE}});S.peer=peer;S.isHost=true;peer.on('open',id=>{S.peerReady=true;S.myId=id;S.online.set(id,{nick:S.nick,hue:S.myHue});onConnected();sysMsg('ОТКРЫТ СЕКТОР: '+S.room,'join')});peer.on('connection',conn=>{setupHostConn(conn)});peer.on('error',err=>{if(err.type==='unavailable-id'){peer.destroy();tryAsClient()}else{toast('ОШИБКА');resetConnectBtn()}});}
+function tryAsClient(){const peer=new Peer(undefined,{config:{iceServers:ICE}});S.peer=peer;S.isHost=false;peer.on('open',id=>{S.peerReady=true;S.myId=id;const conn=peer.connect(PFX+S.room,{reliable:true,metadata:{nick:S.nick,hue:S.myHue}});setupClientConn(conn);updateStatus('connecting','СОЕДИНЕНИЕ...')});peer.on('error',err=>{if(err.type==='peer-unavailable'){updateStatus('offline','СЕКТОР НЕ ОБНАРУЖЕН');$('reconnectBar').style.display='block'}else{toast('ОШИБКА')};resetConnectBtn()});}
+function resetConnectBtn(){$('connectBtn').disabled=false;$('connectBtn').textContent='ВХОД'}
+function onConnected(){$('winTitle').textContent='S50 — СЕКТОР: '+S.room;$('sbRoom').textContent='СЕКТОР: '+S.room;$('msgArea').innerHTML='';$('reconnectBar').style.display='none';$('connectBtn').style.display='none';$('disconnectBtn').style.display='';$('nickInput').disabled=true;$('roomInput').disabled=true;$('chatInput').focus();updateStatus('online','СВЯЗЬ УСТАНОВЛЕНА');refreshUsers();resetConnectBtn();}
+function doDisconnect(){playClickSound();disconnect();sysMsg('СВЯЗЬ ЗАВЕРШЕНА','leave')}
+function disconnect(){if(S.isHost){S.conns.forEach(c=>{try{c.close()}catch(e){}})}else if(S.hostConn){try{S.hostConn.close()}catch(e){}}if(S.peer)try{S.peer.destroy()}catch(e){}S.peer=null;S.conns=[];S.hostConn=null;S.isHost=false;S.peerReady=false;S.online.clear();updateStatus('offline','ОЖИДАНИЕ');$('connectBtn').style.display='';$('disconnectBtn').style.display='none';$('nickInput').disabled=false;$('roomInput').disabled=false;$('reconnectBar').style.display='none';refreshUsers();}
+function setupHostConn(conn){S.conns.push(conn);conn.on('open',()=>{const users={};S.online.forEach((v,k)=>{users[k]=v});conn.send({type:'welcome',yourId:conn.peer,users})});conn.on('data',data=>{if(data.type==='identify'){S.online.set(conn.peer,{nick:data.nick,hue:data.hue});relay(conn,{type:'join',id:conn.peer,nick:data.nick,hue:data.hue});sysMsg(data.nick+' ПРИБЫЛ В СЕКТОР','join');refreshUsers()}else{relay(conn,data);handleData(data,conn.peer)}});conn.on('close',()=>{S.conns=S.conns.filter(c=>c!==conn);const info=S.online.get(conn.peer);if(info){S.online.delete(conn.peer);relay(null,{type:'leave',id:conn.peer,nick:info.nick});sysMsg(info.nick+' ПОКИНУЛ СЕКТОР','leave');refreshUsers()}});}
+function relay(exclude,data){S.conns.forEach(c=>{if(c!==exclude&&c.open)c.send(data)})}
+function setupClientConn(conn){S.hostConn=conn;conn.on('open',()=>{conn.send({type:'identify',nick:S.nick,hue:S.myHue})});conn.on('data',data=>{handleData(data)});conn.on('close',()=>{updateStatus('offline','КАНАЛ ПРЕРВАН');$('reconnectBar').style.display='block'});}
+function handleData(data,fromPeer){switch(data.type){case 'welcome':if(data.users)Object.entries(data.users).forEach(([k,v])=>S.online.set(k,v));S.online.set(S.myId,{nick:S.nick,hue:S.myHue});updateStatus('online','СВЯЗЬ УСТАНОВЛЕНА');refreshUsers();sysMsg('ВЫ ПРИБЫЛИ В СЕКТОР: '+S.room,'join');break;case 'join':S.online.set(data.id,{nick:data.nick,hue:data.hue});refreshUsers();break;case 'leave':S.online.delete(data.id);refreshUsers;break;case 'message':const info=S.online.get(data.from)||{nick:'НЕИЗВЕСТНЫЙ',hue:0};addMsg(data.from,info.nick,info.hue,data.text,data.ts,data.id);break;case 'recall':recallMsgUI(data.msgId);break;case 'typing':const ti=S.online.get(data.from);if(ti)showTypingStatus(ti.nick);break;}}
+function sendMsg(){playClickSound();const text=$('chatInput').value.trim().toUpperCase();if(!text)return;if(!S.isHost&&(!S.hostConn||!S.hostConn.open)){toast('НЕТ СВЯЗИ');return}const id=Date.now().toString(36)+Math.random().toString(36).slice(2,7);const ts=Date.now();const data={type:'message',from:S.myId,text,ts,id};addMsg(S.myId,S.nick,S.myHue,text,ts,id,true);if(S.isHost)relay(null,data);else S.hostConn.send(data);$('chatInput').value='';$('chatInput').focus();}
+function recallMsg(msgId){const data={type:'recall',msgId,from:S.myId};if(S.isHost)relay(null,data);else if(S.hostConn?.open)S.hostConn.send(data);recallMsgUI(msgId);}
+function recallMsgUI(msgId){const el=document.querySelector(`[data-mid="${msgId}"]`);if(!el||el.dataset.recalled)return;el.innerHTML='<span class="msg-recalled">— ШИФРОВКА ИЗЪЯТА —</span>';el.dataset.recalled='1';}
+function addMsg(fromId,nick,hue,text,ts,id,isSelf){const area=$('msgArea');const div=document.createElement('div');div.className='msg-line';div.dataset.mid=id||'';div.dataset.from=fromId||'';const t=new Date(ts).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});const c=`hsl(${hue},80%,35%)`;div.innerHTML=`<span class="msg-ts">[${t}]</span> &lt;<span class="msg-nick" style="color:${c}">${esc(nick)}</span>&gt; ${esc(text)}`;div.oncontextmenu=e=>{e.preventDefault();showCtx(e.clientX,e.clientY,[{label:'КОПИРОВАТЬ',action:()=>navigator.clipboard.writeText(text).catch(()=>{})},{label:'ИЗЪЯТЬ',action:()=>recallMsg(id)}]);};area.appendChild(div);area.scrollTop=area.scrollHeight;}
+function sysMsg(text,type){const area=$('msgArea');const div=document.createElement('div');div.className='msg-line msg-sys';div.textContent='*** ' + text;area.appendChild(div);area.scrollTop=area.scrollHeight;}
+function showTypingStatus(nick){$('sbStatus').innerHTML='<span style="color:var(--gold)">●</span> '+nick+' ПЕЧАТАЕТ...';clearTimeout(S._tt);S._tt=setTimeout(()=>{updateStatus('online','СВЯЗЬ УСТАНОВЛЕНА')},2500);}
+function onChatInput(){playTypeSound();if($('chatInput').value.trim()){const data={type:'typing',from:S.myId};if(S.isHost)relay(null,data);else if(S.hostConn?.open)S.hostConn.send(data);}}
+function updateStatus(state,text){const dot=state==='online'?'<span style="color:#00AA00">●</span>':state==='connecting'?'<span style="color:var(--gold)">●</span>':'<span style="color:#A50000">●</span>';$('sbStatus').innerHTML=dot+' '+text;refreshUsers();}
+function refreshUsers(){const n=S.online.size;$('userCount').textContent=n;$('sbUsers').textContent=n+' ЕДИНИЦ';const body=$('userListBody');body.innerHTML='';S.online.forEach((info,id)=>{const div=document.createElement('div');div.className='user-list-item';const isSelf=id===S.myId;div.innerHTML=`<span class="dot" style="width:8px;height:8px;border-radius:50%;flex-shrink:0;background:hsl(${info.hue},80%,50%)"></span><span style="color:hsl(${info.hue},70%,30%)">${esc(info.nick)}${isSelf?' (ВЫ)':''}</span>`;body.appendChild(div);});}
+function tryReconnect(){playClickSound();$('reconnectBar').style.display='none';if(S.peer)try{S.peer.destroy()}catch(e){};S.peer=null;S.conns=[];S.hostConn=null;S.peerReady=false;S.online.clear();updateStatus('connecting','ПЕРЕПОДКЛЮЧЕНИЕ...');tryAsHost(PFX+S.room)}
+function showCtx(x,y,items){const m=$('ctxMenu');m.innerHTML='';items.forEach(item=>{const d=document.createElement('div');d.className='ctx-item';d.textContent=item.label;if(item.action)d.onclick=()=>{$('ctxMenu').style.display='none';item.action()};m.appendChild(d)});m.style.display='block';m.style.left=Math.min(x,innerWidth-m.offsetWidth-4)+'px';m.style.top=Math.min(y,innerHeight-m.offsetHeight-4)+'px';}
+function toast(msg){showCtx(innerWidth/2-60,80,[{label:msg}]);setTimeout(()=>{$('ctxMenu').style.display='none'},2500)}
+function esc(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML}
+</script>
+</body>
+</html>
