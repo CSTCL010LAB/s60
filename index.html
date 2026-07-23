@@ -3,180 +3,1244 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>S50 — Наркомсвязь СССР</title>
+<title>S60 — NKVD Svyaz 195X</title>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
+/* ===== RESET ===== */
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+/* ===== 195X STALIN ERA — DESIGN TOKENS =====
+   The look: cast iron, bakelite, stamped steel, olive drab.
+   Not a PC from 1998. This is a telecommunications terminal
+   in a bunker in 1953. Dark, heavy, utilitarian. ===== */
 :root{
-  --bg:#6b6b6b;--hi:#aaaaaa;--lo:#333333;--dk:#000;--light:#8a8a8a;--shadow:#1a1a1a;
-  --title:#8B0000;--title2:#5a0000;--sel:#8B0000;--seltext:#ffffff;--gold:#C9A227;--winface:#6b6b6b;
+  /* Soviet military hardware palette */
+  --steel:#4a4a48;       /* stamped steel housing */
+  --steel-dark:#3a3a38;  /* shadow side */
+  --steel-light:#6e6e6a; /* highlight side */
+  --bakelite:#2c2c2a;   /* bakelite plastic panels */
+  --olive:#5a5a3e;      /* olive drab */
+  --olive-dark:#3e3e2a;  /* dark olive */
+  --olive-light:#7a7a52; /* faded olive */
+  --cream:#e8e2cc;       /* aged paper / phosphor */
+  --cream-dark:#d0caba;  /* aged paper shadow */
+  --red:#7a0000;         /* faded soviet red (not bright) */
+  --red-dark:#4a0000;    /* dark red */
+  --red-bright:#a01010;  /* fresh blood red for accents */
+  --gold:#b8991e;        /* tarnished brass */
+  --gold-dim:#8a7018;    /* old brass */
+  --ink:#1a1a10;         /* black ink */
+  --dk:#0a0a08;
+  --shadow:#151510;
+  --hi:#888;
+  --lo:#222;
 }
+
 html,body{height:100%;overflow:hidden}
-body{font-family:"Helvetica","Arial Black",sans-serif;font-size:12px;color:#000;background:#333;font-weight:bold;}
-.raised{box-shadow:inset -2px -2px 0 #000,inset 2px 2px 0 #fff,inset -3px -3px 0 var(--lo),inset 3px 3px 0 var(--light)}
-.sunken{box-shadow:inset -2px -2px 0 #fff,inset 2px 2px 0 #000,inset -3px -3px 0 var(--light),inset 3px 3px 0 var(--shadow)}
+body{
+  font-family:"Courier New","Lucida Console",monospace;
+  font-size:13px;line-height:1.4;
+  color:var(--cream);
+  background:#1a1a18;
+  font-weight:normal;
+}
+
+/* ===== Outer frame — stamped metal housing ===== */
+.main-win{
+  position:absolute;inset:6px;
+  background:var(--steel);
+  display:flex;flex-direction:column;
+  /* heavy stamped metal bezel */
+  border:4px solid var(--bakelite);
+  box-shadow:
+    /* outer drop shadow on desk */
+    4px 4px 0 var(--shadow),
+    8px 8px 16px rgba(0,0,0,.8),
+    /* inner metal highlights */
+    inset 1px 1px 0 var(--steel-light),
+    inset -1px -1px 0 var(--steel-dark),
+    /* inner bakelite ring */
+    inset 4px 4px 0 var(--bakelite),
+    inset -4px -4px 0 var(--bakelite),
+    /* inner panel shadow */
+    inset 6px 6px 8px rgba(0,0,0,.3),
+    inset -6px -6px 8px rgba(255,255,255,.05);
+}
+
+/* ===== Title Bar — painted steel plate with stencil text ===== */
 .titlebar{
-  background:linear-gradient(90deg,var(--title),var(--title2));color:#fff;font-weight:900;font-size:13px;
-  letter-spacing:1px;text-transform:uppercase;padding:4px 6px;display:flex;align-items:center;gap:6px;
-  user-select:none;flex-shrink:0;border-bottom:3px solid var(--gold);
+  background:
+    /* scratched paint texture */
+    repeating-linear-gradient(
+      135deg,
+      transparent 0px,
+      transparent 8px,
+      rgba(0,0,0,.06) 8px,
+      rgba(0,0,0,.06) 9px
+    ),
+    /* wear marks */
+    repeating-linear-gradient(
+      45deg,
+      transparent 0px,
+      transparent 16px,
+      rgba(255,255,255,.02) 16px,
+      rgba(255,255,255,.02) 17px
+    ),
+    /* base red paint */
+    linear-gradient(180deg, #8a0a0a 0%, #6a0808 50%, #4a0606 100%);
+  color:var(--gold);
+  font-weight:bold;
+  font-size:14px;
+  letter-spacing:3px;
+  text-transform:uppercase;
+  padding:6px 10px;
+  display:flex;align-items:center;gap:8px;
+  user-select:none;flex-shrink:0;
+  /* painted edge */
+  border-bottom:3px solid var(--gold-dim);
+  /* embossed stencil shadow */
+  text-shadow:
+    -1px -1px 0 #3a0000,
+    1px 1px 0 #000,
+    0 0 6px rgba(184,153,30,.4);
 }
-.titlebar-text{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.titlebar-clock{font-family:"Courier New",monospace;font-size:13px;color:var(--gold);font-weight:bold;margin-left:8px;text-shadow:0 0 3px rgba(201,162,39,.7);}
-.w98-input{
-  background:#c4c4c4;border:none;outline:none;font-family:"Courier New",monospace;font-size:12px;font-weight:bold;
-  padding:3px 5px;box-shadow:inset -2px -2px 0 var(--light),inset 2px 2px 0 var(--shadow),inset -3px -3px 0 #fff,inset 3px 3px 0 #000;
+
+.titlebar-text{
+  flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  font-family:"Courier New",monospace;
 }
-.w98-btn{
-  background:var(--bg);font-family:inherit;font-size:11px;font-weight:900;text-transform:uppercase;
-  padding:3px 10px;min-width:80px;cursor:pointer;border:none;
-  box-shadow:inset -2px -2px 0 #000,inset 2px 2px 0 #fff,inset -3px -3px 0 var(--lo),inset 3px 3px 0 var(--light);
+
+/* brass plaque effect for clock */
+.titlebar-clock{
+  font-family:"Courier New",monospace;
+  font-size:13px;
+  color:var(--cream);
+  font-weight:bold;
+  margin-left:8px;
+  background:var(--ink);
+  padding:1px 6px;
+  border:1px solid var(--gold-dim);
+  letter-spacing:1px;
 }
-.w98-btn:active{box-shadow:inset -2px -2px 0 #fff,inset 2px 2px 0 #000,inset -3px -3px 0 var(--light),inset 3px 3px 0 var(--shadow);padding:4px 9px 2px 11px}
-.w98-btn.primary{background:linear-gradient(180deg,#a00,#8B0000);color:#fff;border:1px solid var(--gold)}
-.main-win{position:absolute;inset:8px;background:var(--bg);display:flex;flex-direction:column;box-shadow:inset -2px -2px 0 #000,inset 2px 2px 0 #fff,inset -3px -3px 0 var(--lo),inset 3px 3px 0 var(--light);border:3px solid var(--gold);}
-.menubar{background:var(--title);padding:0;display:flex;flex-shrink:0;border-bottom:2px solid var(--gold);}
-.menubar-item{padding:4px 12px;cursor:pointer;user-select:none;color:#fff;font-weight:900;text-transform:uppercase;letter-spacing:.5px;}
-.menubar-item:hover,.menubar-item.open{background:#000;color:var(--gold)}
-.dropdown{display:none;position:absolute;top:100%;left:0;background:var(--bg);min-width:200px;z-index:100;border:2px solid var(--gold);padding:2px 0;}
-.dd-item{padding:4px 24px 4px 28px;cursor:pointer;white-space:nowrap;font-weight:bold}.dd-item:hover{background:var(--title);color:var(--gold)}
-.dd-sep{height:2px;margin:2px 0;background:var(--lo);border-bottom:1px solid var(--hi)}
-.connect-bar{background:var(--bg);padding:6px 8px;display:flex;align-items:center;gap:8px;flex-shrink:0;border-bottom:2px solid var(--lo);}
-.connect-bar label{white-space:nowrap;font-size:12px;font-weight:900;text-transform:uppercase}
-.chat-pane{display:flex;flex:1;overflow:hidden;margin:2px}
+
+/* ===== Brass Star — proper Soviet star ===== */
+.titlebar-star{
+  display:inline-block;
+  width:16px;height:16px;
+  flex-shrink:0;
+  position:relative;
+  /* five-point star via clip-path, brass colored */
+  background:var(--gold);
+  clip-path:polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);
+}
+
+/* ===== Serial number plate ===== */
+.serial-plate{
+  font-family:"Courier New",monospace;
+  font-size:9px;
+  color:var(--gold-dim);
+  background:var(--bakelite);
+  padding:1px 5px;
+  border:1px solid var(--ink);
+  letter-spacing:1px;
+  margin-left:4px;
+  flex-shrink:0;
+}
+
+/* ===== Riveted strip below titlebar ===== */
+.rivet-strip{
+  height:8px;
+  background:
+    radial-gradient(circle at 4px 4px, var(--steel-light) 1.5px, var(--steel-dark) 2px, transparent 2.5px),
+    var(--steel-dark);
+  background-size:16px 8px, auto;
+  flex-shrink:0;
+  border-bottom:1px solid var(--ink);
+}
+
+/* ===== Menu Bar — bakelite panel with stencil labels ===== */
+.menubar{
+  background:var(--bakelite);
+  padding:0;
+  display:flex;flex-shrink:0;
+  border-bottom:2px solid var(--gold-dim);
+  box-shadow:inset 0 -1px 0 var(--ink);
+}
+.menubar-item{
+  padding:4px 14px;cursor:pointer;user-select:none;
+  color:var(--gold);font-weight:bold;
+  text-transform:uppercase;letter-spacing:1px;
+  font-size:11px;
+  border-right:1px solid var(--ink);
+  font-family:"Courier New",monospace;
+}
+.menubar-item:hover,.menubar-item.open{
+  background:var(--ink);color:var(--cream);
+}
+.dropdown{
+  display:none;position:absolute;top:100%;left:0;
+  background:var(--steel-dark);min-width:210px;z-index:100;
+  border:2px solid var(--gold-dim);
+  padding:2px 0;
+  box-shadow:4px 4px 8px rgba(0,0,0,.6);
+}
+.dd-item{
+  padding:5px 24px 5px 28px;cursor:pointer;
+  white-space:nowrap;font-weight:bold;
+  color:var(--cream);font-size:11px;
+  font-family:"Courier New",monospace;
+  letter-spacing:.5px;
+}
+.dd-item:hover{background:var(--red-dark);color:var(--gold)}
+.dd-sep{height:1px;margin:2px 4px;background:var(--ink);border-bottom:1px solid var(--steel-light)}
+
+/* ===== Connect Bar — control panel strip ===== */
+.connect-bar{
+  background:
+    /* subtle brushed metal */
+    repeating-linear-gradient(
+      90deg,
+      transparent 0px,
+      transparent 2px,
+      rgba(255,255,255,.02) 2px,
+      rgba(255,255,255,.02) 3px
+    ),
+    var(--steel-dark);
+  padding:7px 10px;
+  display:flex;align-items:center;gap:10px;
+  flex-shrink:0;
+  border-bottom:2px solid var(--ink);
+  box-shadow:inset 0 1px 0 var(--steel-light);
+}
+.connect-bar label{
+  white-space:nowrap;font-size:11px;font-weight:bold;
+  text-transform:uppercase;color:var(--gold);
+  letter-spacing:1px;
+  font-family:"Courier New",monospace;
+}
+
+/* ===== Inputs — stamped metal plate with engraved text ===== */
+.metal-input{
+  background:var(--cream-dark);
+  border:none;outline:none;
+  font-family:"Courier New",monospace;
+  font-size:12px;font-weight:bold;
+  padding:3px 6px;
+  color:var(--ink);
+  /* engraved look */
+  box-shadow:
+    inset 1px 1px 3px rgba(0,0,0,.4),
+    inset -1px -1px 0 rgba(255,255,255,.3),
+    inset 0 0 0 1px var(--ink);
+  border:1px solid var(--ink);
+}
+.metal-input:focus{outline:1px solid var(--gold);outline-offset:0;background:var(--cream)}
+
+/* ===== Buttons — bakelite switches ===== */
+.metal-btn{
+  background:var(--steel);
+  font-family:"Courier New",monospace;
+  font-size:11px;font-weight:bold;
+  text-transform:uppercase;
+  padding:4px 12px;min-width:80px;cursor:pointer;border:none;
+  letter-spacing:1px;
+  color:var(--cream);
+  /* raised bakelite button */
+  box-shadow:
+    inset -1px -1px 0 var(--ink),
+    inset 1px 1px 0 var(--steel-light),
+    inset -2px -2px 0 var(--lo),
+    inset 2px 2px 0 var(--steel),
+    1px 1px 3px rgba(0,0,0,.4);
+  border:1px solid var(--ink);
+}
+.metal-btn:active{
+  box-shadow:
+    inset -1px -1px 0 var(--steel-light),
+    inset 1px 1px 0 var(--ink),
+    inset -2px -2px 0 var(--steel),
+    inset 2px 2px 0 var(--lo);
+  padding:5px 11px 3px 13px;
+}
+.metal-btn.primary{
+  background:var(--red);
+  color:var(--gold);
+  border:1px solid var(--gold-dim);
+  box-shadow:
+    inset -1px -1px 0 #3a0000,
+    inset 1px 1px 0 #b03030,
+    inset -2px -2px 0 #2a0000,
+    inset 2px 2px 0 #8a1010,
+    1px 1px 3px rgba(0,0,0,.4);
+  text-shadow:0 0 3px rgba(184,153,30,.5);
+}
+.metal-btn.primary:active{
+  box-shadow:
+    inset -1px -1px 0 #b03030,
+    inset 1px 1px 0 #3a0000,
+    inset -2px -2px 0 #8a1010,
+    inset 2px 2px 0 #2a0000;
+  padding:5px 11px 3px 13px;
+}
+.metal-btn.primary:disabled{opacity:.5;cursor:wait}
+
+/* ===== Reconnect Banner — warning strip ===== */
+.reconnect-banner{
+  background:repeating-linear-gradient(
+    90deg,
+    var(--gold) 0px,var(--gold) 20px,
+    #000 20px,#000 22px,
+    var(--gold) 22px,var(--gold) 42px
+  );
+  color:var(--ink);padding:4px 8px;font-size:11px;
+  text-align:center;flex-shrink:0;cursor:pointer;display:none;
+  font-weight:bold;text-transform:uppercase;
+  letter-spacing:1.5px;
+  border-bottom:2px solid var(--ink);
+  font-family:"Courier New",monospace;
+  animation:warn-blink 1.2s infinite;
+}
+@keyframes warn-blink{0%,100%{opacity:1}50%{opacity:.6}}
+
+/* ===== Chat Pane Layout ===== */
+.chat-pane{
+  display:flex;flex:1;overflow:hidden;
+  margin:4px;gap:4px;
+}
+
+/* ===== Chat Area — phosphor / aged paper ===== */
 .chat-area{
-  flex:1;background:#d4d4d4;overflow-y:auto;padding:6px;font-size:13px;line-height:1.5;
+  flex:1;
+  /* aged paper look */
+  background:
+    /* foxing / age spots */
+    radial-gradient(ellipse at 20% 30%, rgba(120,100,60,.08) 0%, transparent 40%),
+    radial-gradient(ellipse at 70% 60%, rgba(100,80,40,.06) 0%, transparent 30%),
+    radial-gradient(ellipse at 40% 80%, rgba(120,100,60,.05) 0%, transparent 35%),
+    /* ruled lines */
+    repeating-linear-gradient(
+      0deg,
+      transparent 0px,
+      transparent 16px,
+      rgba(0,0,0,.04) 16px,
+      rgba(0,0,0,.04) 17px
+    ),
+    var(--cream);
+  overflow-y:auto;padding:8px 10px;
+  font-size:13px;line-height:1.5;
   font-family:"Courier New",monospace;font-weight:bold;
-  box-shadow:inset -2px -2px 0 var(--light),inset 2px 2px 0 var(--shadow),inset -3px -3px 0 #fff,inset 3px 3px 0 #000;
+  color:var(--ink);
+  /* engraved panel */
+  box-shadow:
+    inset 2px 2px 4px rgba(0,0,0,.3),
+    inset -1px -1px 0 rgba(255,255,255,.4),
+    inset 0 0 0 2px var(--ink);
+  border:2px solid var(--bakelite);
 }
-.chat-area::-webkit-scrollbar{width:18px}.chat-area::-webkit-scrollbar-track{background:#444;border:1px solid #222}.chat-area::-webkit-scrollbar-thumb{background:#666;border:2px outset #888}
-.user-list{width:140px;background:#d4d4d4;overflow-y:auto;margin-left:2px;border-left:2px solid var(--lo);flex-shrink:0;}
-.user-list-header{background:var(--title);color:var(--gold);padding:3px 4px;font-weight:900;text-transform:uppercase;letter-spacing:1px;border-bottom:2px solid var(--gold);position:sticky;top:0;font-size:11px;}
-.user-list-item{padding:2px 4px;display:flex;align-items:center;gap:4px;font-size:11px;font-weight:bold}
-.msg-line{padding:1px 0;border-bottom:1px dotted #999}.msg-ts{color:#444}.msg-nick{font-weight:900}.msg-sys{color:var(--title);font-weight:900}.msg-recalled{color:#555;font-style:italic}.msg-join{color:#005500}.msg-leave{color:var(--title)}
-.input-bar{display:flex;gap:4px;padding:6px;align-items:center;flex-shrink:0;border-top:2px solid var(--lo)}
-.input-bar .w98-input{flex:1;height:24px;font-size:13px}
-.statusbar{display:flex;padding:2px;gap:2px;flex-shrink:0;background:var(--bg);border-top:2px solid var(--gold);}
-.statusbar-section{padding:2px 8px;flex-shrink:0;font-weight:bold;box-shadow:inset -1px -1px 0 var(--light),inset 1px 1px 0 var(--shadow);}
-.statusbar-section.grow{flex:1}
-.statusbar-motto{color:var(--gold);font-weight:900;text-transform:uppercase;letter-spacing:1px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
-.statusbar-motto::before{content:"☭ ";color:#fff}
-.titlebar::before{content:'';display:inline-block;width:16px;height:16px;background:radial-gradient(circle at 30% 30%, var(--gold) 10%, transparent 11%),linear-gradient(45deg, var(--gold) 25%, transparent 25%),linear-gradient(-45deg, var(--gold) 25%, transparent 25%);border:1px solid #fff;box-shadow:0 0 3px #000;}
-.reconnect-banner{background:var(--gold);color:#000;padding:3px 8px;font-size:12px;text-align:center;flex-shrink:0;cursor:pointer;display:none;font-weight:900;text-transform:uppercase;border-bottom:2px solid #000;}
-.dialog-overlay{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.7);}
+.chat-area::-webkit-scrollbar{width:16px}
+.chat-area::-webkit-scrollbar-track{background:var(--bakelite);border-left:1px solid var(--ink)}
+.chat-area::-webkit-scrollbar-thumb{background:var(--steel);border:2px inset var(--steel-light)}
+
+/* ===== User List — roster panel ===== */
+.user-list{
+  width:150px;
+  background:var(--cream);
+  overflow-y:auto;
+  border:2px solid var(--bakelite);
+  box-shadow:inset 2px 2px 4px rgba(0,0,0,.2);
+  flex-shrink:0;
+}
+.user-list-header{
+  background:var(--red-dark);
+  color:var(--gold);
+  padding:4px 6px;font-weight:bold;
+  text-transform:uppercase;letter-spacing:1.5px;
+  position:sticky;top:0;font-size:10px;
+  border-bottom:2px solid var(--gold-dim);
+  text-shadow:0 0 3px rgba(184,153,30,.4);
+  font-family:"Courier New",monospace;
+}
+.user-list-body{padding:4px}
+.user-list-item{
+  padding:3px 4px;display:flex;align-items:center;gap:5px;
+  font-size:11px;font-weight:bold;
+  border-bottom:1px dashed rgba(0,0,0,.2);
+  font-family:"Courier New",monospace;
+}
+
+/* ===== Messages ===== */
+.msg-line{padding:1px 0;border-bottom:1px dotted #b0a890;word-wrap:break-word;font-family:"Courier New",monospace}
+.msg-ts{color:#5a5a4a;font-size:11px}
+.msg-nick{font-weight:bold}
+.msg-sys{color:var(--red);font-weight:bold}
+.msg-recalled{color:#777;font-style:italic}
+.msg-self{background:rgba(184,153,30,.1);padding:0 3px;margin:0 -3px}
+
+/* ===== Input Bar — transmission panel ===== */
+.input-bar{
+  display:flex;gap:6px;padding:7px 10px;
+  align-items:center;flex-shrink:0;
+  border-top:2px solid var(--ink);
+  background:
+    repeating-linear-gradient(
+      90deg,transparent 0,transparent 2px,rgba(255,255,255,.02) 2px,rgba(255,255,255,.02) 3px
+    ),
+    var(--steel-dark);
+  box-shadow:inset 0 1px 0 var(--steel-light);
+}
+.input-bar .metal-input{flex:1;height:26px;font-size:13px}
+
+/* ===== Status Bar — brass plate strip ===== */
+.statusbar{
+  display:flex;padding:3px;gap:3px;flex-shrink:0;
+  background:var(--bakelite);
+  border-top:2px solid var(--gold-dim);
+}
+.statusbar-section{
+  padding:3px 10px;flex-shrink:0;font-weight:bold;
+  font-size:11px;font-family:"Courier New",monospace;
+  letter-spacing:.5px;
+  /* engraved label plate */
+  background:var(--steel-dark);
+  color:var(--cream);
+  box-shadow:inset 1px 1px 0 var(--ink),inset -1px -1px 0 var(--steel-light);
+  border:1px solid var(--ink);
+}
+.statusbar-section.grow{flex:1;overflow:hidden}
+.statusbar-motto{
+  color:var(--gold);font-weight:bold;
+  text-transform:uppercase;letter-spacing:1px;
+  overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
+  font-size:10px;
+}
+.statusbar-motto::before{content:"\260D  ";color:var(--gold-dim)}
+
+/* ===== Dialog — bolted steel plate ===== */
+.dialog-overlay{
+  position:fixed;inset:0;z-index:200;
+  display:none;align-items:center;justify-content:center;
+  background:rgba(0,0,0,.75);
+}
 .dialog-overlay.show{display:flex}
-.dialog-win{background:var(--bg);min-width:300px;border:3px solid var(--gold);box-shadow:inset -2px -2px 0 #000,inset 2px 2px 0 #fff,inset -3px -3px 0 var(--lo),inset 3px 3px 0 var(--light);}
-.dialog-title{background:linear-gradient(90deg,var(--title),var(--title2));color:#fff;font-weight:900;padding:4px;text-transform:uppercase;border-bottom:2px solid var(--gold);}
-.dialog-body{padding:16px}.dialog-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}.dialog-row label{width:80px;text-align:right;flex-shrink:0;font-weight:bold}.dialog-row .w98-input{flex:1;height:22px}.dialog-btns{display:flex;justify-content:center;gap:8px;margin-top:14px}
+.dialog-win{
+  background:var(--steel-dark);
+  min-width:320px;
+  border:3px solid var(--gold-dim);
+  box-shadow:
+    6px 6px 16px rgba(0,0,0,.6),
+    inset 1px 1px 0 var(--steel-light),
+    inset -1px -1px 0 var(--ink);
+}
+.dialog-title{
+  background:linear-gradient(180deg,#8a0a0a,#5a0606);
+  color:var(--gold);font-weight:bold;
+  padding:5px 10px;
+  text-transform:uppercase;letter-spacing:2px;
+  border-bottom:2px solid var(--gold-dim);
+  font-size:12px;font-family:"Courier New",monospace;
+  text-shadow:0 0 4px rgba(184,153,30,.4);
+}
+.dialog-body{padding:18px;color:var(--cream);font-family:"Courier New",monospace}
+.dialog-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.dialog-row label{width:80px;text-align:right;flex-shrink:0;font-weight:bold;color:var(--gold);font-size:11px;letter-spacing:1px}
+.dialog-row .metal-input{flex:1;height:24px}
+.dialog-btns{display:flex;justify-content:center;gap:10px;margin-top:16px}
+
+/* ===== Context Menu — same bakelite style ===== */
+.ctx-menu{
+  display:none;position:fixed;z-index:300;
+  background:var(--steel-dark);min-width:150px;
+  border:2px solid var(--gold-dim);
+  padding:2px;
+  box-shadow:4px 4px 8px rgba(0,0,0,.5);
+}
+.ctx-item{
+  padding:4px 16px;cursor:pointer;font-weight:bold;
+  font-size:11px;text-transform:uppercase;
+  color:var(--cream);font-family:"Courier New",monospace;
+  letter-spacing:.5px;
+}
+.ctx-item:hover{background:var(--red-dark);color:var(--gold)}
+
+/* ===== Pulsing dot for connecting state ===== */
+@keyframes pulse-dot{0%,100%{opacity:1}50%{opacity:.3}}
+.pulse-dot{animation:pulse-dot 1s infinite}
+
+/* ===== Tarnish overlay on the entire window ===== */
+.main-win::before{
+  content:'';
+  position:absolute;inset:0;pointer-events:none;z-index:999;
+  /* subtle vignette + dust */
+  background:
+    radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,.15) 100%),
+    radial-gradient(circle at 15% 25%, rgba(255,255,255,.02) 0%, transparent 1%),
+    radial-gradient(circle at 75% 65%, rgba(255,255,255,.015) 0%, transparent 1%),
+    radial-gradient(circle at 45% 15%, rgba(255,255,255,.02) 0%, transparent 1%);
+}
+
+/* ===== Boot/log lines (system init) ===== */
+.boot-line{color:#5a5a4a;font-size:11px;font-family:"Courier New",monospace;padding:0}
+.boot-line::before{content:">>> "}
 </style>
 </head>
 <body>
 
 <div class="main-win">
-  <div class="titlebar"><span class="titlebar-text" id="winTitle">S50 — НАРКОМСВЯЗЬ СССР</span><span class="titlebar-clock" id="titleClock">00:00</span></div>
+  <!-- Title Bar — painted steel plate -->
+  <div class="titlebar">
+    <span class="titlebar-star" title="SSSR"></span>
+    <span class="titlebar-text" id="winTitle">S60 — NKVD SVYAZ 195X</span>
+    <span class="serial-plate" id="serialPlate">No. 0000</span>
+    <span class="titlebar-clock" id="titleClock">00:00</span>
+  </div>
+
+  <!-- Riveted strip -->
+  <div class="rivet-strip"></div>
+
+  <!-- Menu Bar -->
   <div class="menubar" id="menubar">
-    <div class="menubar-item" data-menu="room">Связь
-      <div class="dropdown"><div class="dd-item" onclick="showChangeRoom()">Сменить сектор</div><div class="dd-sep"></div><div class="dd-item" onclick="toggleUserList()">Личный состав</div></div>
+    <div class="menubar-item" data-menu="room">Svyaz [S]
+      <div class="dropdown">
+        <div class="dd-item" onclick="showChangeRoom()">Smenit sektor...</div>
+        <div class="dd-sep"></div>
+        <div class="dd-item" onclick="toggleUserList()">Lichnyy sostav</div>
+      </div>
     </div>
-    <div class="menubar-item" data-menu="msg">Архив
-      <div class="dropdown"><div class="dd-item" onclick="clearChat()">Очистить журнал</div></div>
+    <div class="menubar-item" data-menu="msg">Arkhiv [A]
+      <div class="dropdown"><div class="dd-item" onclick="clearChat()">Ochistit zhurnal</div></div>
+    </div>
+    <div class="menubar-item" data-menu="sys">Sistema [I]
+      <div class="dropdown">
+        <div class="dd-item" onclick="showSystemInfo()">O sisteme</div>
+        <div class="dd-sep"></div>
+        <div class="dd-item" onclick="runDiagnostics()">Diagnostika</div>
+      </div>
     </div>
   </div>
+
+  <!-- Connect Bar — control panel -->
   <div class="connect-bar">
-    <label>Позывной:</label><input class="w98-input nick-input" id="nickInput" type="text">
-    <label>Сектор:</label><input class="w98-input room-input" id="roomInput" value="ЦЕНТР">
-    <button class="w98-btn primary connect-btn" id="connectBtn" onclick="doConnect()">ВХОД</button>
-    <button class="w98-btn primary" id="disconnectBtn" onclick="doDisconnect()" style="display:none">ВЫХОД</button>
+    <label>Pozivnoy:</label>
+    <input class="metal-input" id="nickInput" type="text" style="width:155px">
+    <label>Sektor:</label>
+    <input class="metal-input" id="roomInput" type="text" value="CENTR" style="width:130px">
+    <button class="metal-btn primary" id="connectBtn" onclick="doConnect()">[ VKhOD ]</button>
+    <button class="metal-btn primary" id="disconnectBtn" onclick="doDisconnect()" style="display:none">[ VYKHOD ]</button>
   </div>
-  <div class="reconnect-banner" id="reconnectBar" onclick="tryReconnect()">КАНАЛ СВЯЗИ ПРЕРВАН! НАЖМИТЕ ДЛЯ ВОССТАНОВЛЕНИЯ.</div>
+
+  <!-- Reconnect Banner -->
+  <div class="reconnect-banner" id="reconnectBar" onclick="tryReconnect()">
+    !!! KANAL SVYAZI PRERVAN — NJAT' DLYA VOSSTANOVLENIYA !!!
+  </div>
+
+  <!-- Chat Pane -->
   <div class="chat-pane">
     <div class="chat-area" id="msgArea"></div>
-    <div class="user-list" id="userList"><div class="user-list-header">Личный состав</div><div id="userListBody"></div></div>
+    <div class="user-list" id="userList">
+      <div class="user-list-header">[ Lichnyy sostav ]</div>
+      <div class="user-list-body" id="userListBody"></div>
+    </div>
   </div>
+
+  <!-- Input Bar -->
   <div class="input-bar">
-    <input class="w98-input" id="chatInput" type="text" placeholder="ВВЕДИТЕ ШИФРОВКУ..." onkeydown="if(event.key==='Enter'){event.preventDefault();sendMsg()}" oninput="onChatInput()">
-    <button class="w98-btn primary" id="sendBtn" onclick="sendMsg()">ОТПРАВИТЬ</button>
+    <input class="metal-input" id="chatInput" type="text" placeholder="VVEDITE SHIFROVKU..."
+      onkeydown="if(event.key==='Enter'){event.preventDefault();sendMsg()}"
+      oninput="onChatInput()">
+    <button class="metal-btn primary" id="sendBtn" onclick="sendMsg()">[ PEREDAT ]</button>
   </div>
+
+  <!-- Status Bar — brass plates -->
   <div class="statusbar">
-    <div class="statusbar-section grow" id="sbStatus"><span style="color:var(--lo)">●</span> ОЖИДАНИЕ</div>
-    <div class="statusbar-section" id="sbRoom">СЕКТОР: ЦЕНТР</div>
-    <div class="statusbar-section" id="sbUsers">0 ЕДИНИЦ</div>
-    <div class="statusbar-section statusbar-motto" id="sbMotto">СТАЛИНСКАЯ КОНСТИТУЦИЯ — САМАЯ ДЕМОКРАТИЧЕСКАЯ В МИРЕ!</div>
+    <div class="statusbar-section" id="sbStatus"><span style="color:#666">&#9679;</span> OZHIDANIE</div>
+    <div class="statusbar-section" id="sbRoom">SEKTOR: CENTR</div>
+    <div class="statusbar-section" id="sbUsers">0 ED.</div>
+    <div class="statusbar-section grow statusbar-motto" id="sbMotto">Za Stalina! Za Rodinu! Za svetloye budushcheye!</div>
   </div>
 </div>
 
+<!-- Change Room Dialog -->
 <div class="dialog-overlay" id="changeRoomOverlay">
   <div class="dialog-win">
-    <div class="dialog-title">Смена сектора</div>
+    <div class="dialog-title">[ Smena sektora ]</div>
     <div class="dialog-body">
-      <div class="dialog-row"><label>Сектор:</label><input class="w98-input" id="newRoomInput" type="text" onkeydown="if(event.key==='Enter')doChangeRoom()"></div>
-      <div class="dialog-btns"><button class="w98-btn primary" onclick="doChangeRoom()">OK</button><button class="w98-btn" onclick="hideChangeRoom()">ОТМЕНА</button></div>
+      <div class="dialog-row">
+        <label>Sektor:</label>
+        <input class="metal-input" id="newRoomInput" type="text"
+          onkeydown="if(event.key==='Enter')doChangeRoom()">
+      </div>
+      <div class="dialog-btns">
+        <button class="metal-btn primary" onclick="doChangeRoom()">[ OK ]</button>
+        <button class="metal-btn" onclick="hideChangeRoom()">[ OTKAZ ]</button>
+      </div>
     </div>
   </div>
 </div>
 
+<!-- System Info Dialog -->
+<div class="dialog-overlay" id="sysInfoOverlay">
+  <div class="dialog-win">
+    <div class="dialog-title">[ O sisteme S60 ]</div>
+    <div class="dialog-body" style="font-size:12px;line-height:1.8;max-width:380px">
+      <p style="color:var(--gold);font-weight:bold;letter-spacing:1px">S60 — NKVD SVYAZ 195X</p>
+      <p>Pirinogovyy telegraf cherez WebRTC.</p>
+      <p style="margin-top:6px;color:#aaa">Model: S60-MK2<br>
+      God: 195X<br>
+      Proizvodstvo: Zavod im. Kalinina<br>
+      Sekretnost: SOV. SEKRETNO</p>
+      <p style="margin-top:8px;font-size:11px;color:#888">
+      Pervyy voшedshiy v sektor stanovitsya uzlom.<br>
+      Ostalnye podklyuchayutsya cherez nego.<br>
+      Vse peredachi idut napryamuyu.
+      </p>
+      <div class="dialog-btns">
+        <button class="metal-btn primary" onclick="$('sysInfoOverlay').classList.remove('show')">[ ZAKRYT ]</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Context Menu -->
+<div class="ctx-menu" id="ctxMenu"></div>
+
 <script>
-const PFX='s50-stalin-v1-';
-const ICE=[{urls:'stun:stun.l.google.com:19302'}];
-const S={peer:null,conns:[],hostConn:null,isHost:false,room:'',nick:'',myHue:0,myId:'',online:new Map(),peerReady:false};
+'use strict';
 
-// ===== 电报音效模块 =====
-const AudioCtx = new (window.AudioContext || window.webkitAudioContext)();
-function playTick(freq=800, duration=0.03) {
-  if (!AudioCtx || AudioCtx.state === 'suspended') AudioCtx.resume();
-  const o = AudioCtx.createOscillator();
-  const g = AudioCtx.createGain();
-  o.connect(g); g.connect(AudioCtx.destination);
-  o.frequency.value = freq; o.type = 'square';
-  g.gain.setValueAtTime(0.1, AudioCtx.currentTime);
-  g.gain.exponentialRampToValueAtTime(0.001, AudioCtx.currentTime + duration);
-  o.start(); o.stop(AudioCtx.currentTime + duration);
+/* === CONFIG === */
+var PFX = 's60-nkvd-195x-';
+var ICE = [
+  { urls: 'stun:stun.l.google.com:19302' },
+  { urls: 'stun:stun1.l.google.com:19302' }
+];
+var CONN_TIMEOUT = 15000;
+var MAX_RETRIES = 3;
+
+/* === STATE === */
+var S = {
+  peer: null,
+  conns: [],
+  hostConn: null,
+  isHost: false,
+  room: '',
+  nick: '',
+  myHue: 0,
+  myId: '',
+  online: new Map(),
+  peerReady: false,
+  connectTimer: null,
+  connecting: false,
+  retryCount: 0,
+  diagRunning: false
+};
+
+/* === AUDIO (telegraph / relay clicks) === */
+var AudioCtxCtor = window.AudioContext || window.webkitAudioContext;
+var _audio = null;
+function audio() {
+  if (!_audio && AudioCtxCtor) {
+    try { _audio = new AudioCtxCtor(); } catch(e) {}
+  }
+  if (_audio && _audio.state === 'suspended') {
+    try { _audio.resume(); } catch(e) {}
+  }
+  return _audio;
 }
-function playTypeSound() { playTick(600 + Math.random() * 400, 0.02); }
-function playClickSound() { playTick(300, 0.05); }
+function playTick(freq, dur) {
+  var a = audio();
+  if (!a) return;
+  try {
+    var o = a.createOscillator();
+    var g = a.createGain();
+    o.connect(g); g.connect(a.destination);
+    o.frequency.value = freq;
+    o.type = 'square';
+    g.gain.setValueAtTime(0.06, a.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, a.currentTime + dur);
+    o.start();
+    o.stop(a.currentTime + dur);
+  } catch(e) {}
+}
+function playType() { playTick(500 + Math.random() * 300, 0.015); }
+function playClick() { playTick(250, 0.04); }
+function playSend() { playTick(800, 0.035); }
+function playErr() { playTick(120, 0.12); }
+function playBoot() { playTick(400, 0.06); setTimeout(function(){playTick(600,0.04)},80); }
 
-function $(id){return document.getElementById(id)}
-function setupMenus(){document.querySelectorAll('.menubar-item').forEach(item=>{item.onclick=e=>{e.stopPropagation();const was=item.classList.contains('open');closeAllMenus();if(!was)item.classList.add('open')}})}
-function closeAllMenus(){document.querySelectorAll('.menubar-item.open').forEach(i=>i.classList.remove('open'))}
-function showChangeRoom(){playClickSound();closeAllMenus();$('newRoomInput').value=S.room;$('changeRoomOverlay').classList.add('show');$('newRoomInput').focus()}
-function hideChangeRoom(){playClickSound();$('changeRoomOverlay').classList.remove('show')}
-function doChangeRoom(){playClickSound();const nr=$('newRoomInput').value.trim().toUpperCase().replace(/[^A-ZА-Я0-9_-]/g,'');if(!nr){toast('ВВЕДИТЕ СЕКТОР');return}if(nr===S.room){hideChangeRoom();return}disconnect();S.room=nr;$('roomInput').value=nr;localStorage.setItem('s50-room',nr);hideChangeRoom();doConnect();}
-function clearChat(){playClickSound();closeAllMenus();$('msgArea').innerHTML=''}
-function toggleUserList(){playClickSound();closeAllMenus();const u=$('userList');u.style.display=u.style.display==='none'?'':'none'}
+/* === DOM === */
+function $(id) { return document.getElementById(id); }
 
-(function(){
-  const sn=localStorage.getItem('s50-nick');$('nickInput').value=sn||'ТОВАРИЩ_'+Math.random().toString(36).slice(2,6).toUpperCase();
-  const sr=localStorage.getItem('s50-room');if(sr)$('roomInput').value=sr;
-  setupMenus();updateClock();setInterval(updateClock,1000);
-  document.addEventListener('click',()=>{closeAllMenus();$('ctxMenu').style.display='none'});
-  document.addEventListener('keydown',e=>{if(e.ctrlKey&&e.key==='r'){e.preventDefault();showChangeRoom()}});
-  document.body.addEventListener('mousedown', () => { if(AudioCtx.state === 'suspended') AudioCtx.resume(); }, { once: true });
+/* === MENUS === */
+function setupMenus() {
+  var items = document.querySelectorAll('.menubar-item');
+  for (var i = 0; i < items.length; i++) {
+    items[i].onclick = function(e) {
+      e.stopPropagation();
+      var was = this.classList.contains('open');
+      closeAllMenus();
+      if (!was) this.classList.add('open');
+    };
+  }
+}
+function closeAllMenus() {
+  var opens = document.querySelectorAll('.menubar-item.open');
+  for (var i = 0; i < opens.length; i++) { opens[i].classList.remove('open'); }
+}
+
+/* === DIALOGS === */
+function showChangeRoom() { playClick(); closeAllMenus(); $('newRoomInput').value = S.room; $('changeRoomOverlay').classList.add('show'); $('newRoomInput').focus(); }
+function hideChangeRoom() { playClick(); $('changeRoomOverlay').classList.remove('show'); }
+
+function doChangeRoom() {
+  playClick();
+  var nr = $('newRoomInput').value.trim().toUpperCase().replace(/[^A-ZА-Я0-9_-]/g, '');
+  if (!nr) { toast('ENTER SEKTOR'); return; }
+  if (nr === S.room) { hideChangeRoom(); return; }
+  disconnect();
+  S.room = nr;
+  $('roomInput').value = nr;
+  localStorage.setItem('s60-room', nr);
+  hideChangeRoom();
+  doConnect();
+}
+
+function clearChat() { playClick(); closeAllMenus(); $('msgArea').innerHTML = ''; }
+
+function toggleUserList() {
+  playClick(); closeAllMenus();
+  var u = $('userList');
+  u.style.display = u.style.display === 'none' ? '' : 'none';
+}
+
+function showSystemInfo() { playClick(); closeAllMenus(); $('sysInfoOverlay').classList.add('show'); }
+
+/* === DIAGNOSTICS === */
+function runDiagnostics() {
+  playClick(); closeAllMenus();
+  if (S.diagRunning) return;
+  S.diagRunning = true;
+  sysMsg('--- DIAGNOSTIKA LINII ---', 'boot');
+  sysMsg('Prov. Audio modul... OK', 'boot');
+  setTimeout(function(){ sysMsg('Prov. Shifrovaln modul... OK', 'boot'); }, 300);
+  setTimeout(function(){ sysMsg('Prov. Kanal svazi... ' + (S.peerReady ? 'OK' : 'NE GOTOV'), 'boot'); }, 600);
+  setTimeout(function(){ sysMsg('Status: ' + (S.online.size > 0 ? S.online.size + ' UZLOV V SETI' : 'ODINOCНЫЙ REZHIM'), 'boot'); }, 900);
+  setTimeout(function(){ sysMsg('--- KONEC DIAGNOSTIKI ---', 'boot'); S.diagRunning = false; }, 1200);
+}
+
+/* === INIT === */
+(function() {
+  // Restore saved values
+  var sn = localStorage.getItem('s60-nick');
+  $('nickInput').value = sn || 'TOV_' + Math.random().toString(36).slice(2, 6).toUpperCase();
+  var sr = localStorage.getItem('s60-room');
+  if (sr) $('roomInput').value = sr;
+
+  // Generate serial number
+  var serial = localStorage.getItem('s60-serial');
+  if (!serial) { serial = Math.floor(1000 + Math.random() * 8999); localStorage.setItem('s60-serial', serial); }
+  $('serialPlate').textContent = 'No. ' + serial;
+
+  setupMenus();
+  updateClock();
+  setInterval(updateClock, 1000);
+
+  // Boot sound
+  setTimeout(function(){ playBoot(); }, 200);
+
+  // Close menus on outside click
+  document.addEventListener('click', function() {
+    closeAllMenus();
+    $('ctxMenu').style.display = 'none';
+  });
+
+  // Keyboard shortcuts
+  document.addEventListener('keydown', function(e) {
+    if (e.ctrlKey && e.key === 'r') { e.preventDefault(); showChangeRoom(); }
+    if (e.ctrlKey && e.key === 'a') { e.preventDefault(); clearChat(); }
+    if (e.ctrlKey && e.key === 'i') { e.preventDefault(); showSystemInfo(); }
+  });
+
+  // Audio init on first interaction
+  var initA = function() { audio(); };
+  document.body.addEventListener('mousedown', initA, { once: true });
+  document.body.addEventListener('keydown', initA, { once: true });
+
+  // Clean disconnect on unload
+  window.addEventListener('beforeunload', function() { try { disconnect(); } catch(e) {} });
+
+  // Boot message
+  sysMsg('S60 NKVD SVYAZ 195X — SISTEMA ZAGRUZHENA', 'boot');
+  sysMsg('GOTOV K USTANOVLENIYU SVYAZI', 'boot');
 })();
 
-function updateClock(){$('titleClock').textContent=new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}
-function doConnect(){playClickSound();const nick=$('nickInput').value.trim().toUpperCase();const room=$('roomInput').value.trim().toUpperCase();if(!nick||!room)return;S.nick=nick;S.room=room;S.myHue=Math.floor(Math.random()*30);localStorage.setItem('s50-nick',nick);localStorage.setItem('s50-room',room);$('connectBtn').disabled=true;$('connectBtn').textContent='СОЕДИНЕНИЕ...';tryAsHost(PFX+room);}
-function tryAsHost(hid){const peer=new Peer(hid,{config:{iceServers:ICE}});S.peer=peer;S.isHost=true;peer.on('open',id=>{S.peerReady=true;S.myId=id;S.online.set(id,{nick:S.nick,hue:S.myHue});onConnected();sysMsg('ОТКРЫТ СЕКТОР: '+S.room,'join')});peer.on('connection',conn=>{setupHostConn(conn)});peer.on('error',err=>{if(err.type==='unavailable-id'){peer.destroy();tryAsClient()}else{toast('ОШИБКА');resetConnectBtn()}});}
-function tryAsClient(){const peer=new Peer(undefined,{config:{iceServers:ICE}});S.peer=peer;S.isHost=false;peer.on('open',id=>{S.peerReady=true;S.myId=id;const conn=peer.connect(PFX+S.room,{reliable:true,metadata:{nick:S.nick,hue:S.myHue}});setupClientConn(conn);updateStatus('connecting','СОЕДИНЕНИЕ...')});peer.on('error',err=>{if(err.type==='peer-unavailable'){updateStatus('offline','СЕКТОР НЕ ОБНАРУЖЕН');$('reconnectBar').style.display='block'}else{toast('ОШИБКА')};resetConnectBtn()});}
-function resetConnectBtn(){$('connectBtn').disabled=false;$('connectBtn').textContent='ВХОД'}
-function onConnected(){$('winTitle').textContent='S50 — СЕКТОР: '+S.room;$('sbRoom').textContent='СЕКТОР: '+S.room;$('msgArea').innerHTML='';$('reconnectBar').style.display='none';$('connectBtn').style.display='none';$('disconnectBtn').style.display='';$('nickInput').disabled=true;$('roomInput').disabled=true;$('chatInput').focus();updateStatus('online','СВЯЗЬ УСТАНОВЛЕНА');refreshUsers();resetConnectBtn();}
-function doDisconnect(){playClickSound();disconnect();sysMsg('СВЯЗЬ ЗАВЕРШЕНА','leave')}
-function disconnect(){if(S.isHost){S.conns.forEach(c=>{try{c.close()}catch(e){}})}else if(S.hostConn){try{S.hostConn.close()}catch(e){}}if(S.peer)try{S.peer.destroy()}catch(e){}S.peer=null;S.conns=[];S.hostConn=null;S.isHost=false;S.peerReady=false;S.online.clear();updateStatus('offline','ОЖИДАНИЕ');$('connectBtn').style.display='';$('disconnectBtn').style.display='none';$('nickInput').disabled=false;$('roomInput').disabled=false;$('reconnectBar').style.display='none';refreshUsers();}
-function setupHostConn(conn){S.conns.push(conn);conn.on('open',()=>{const users={};S.online.forEach((v,k)=>{users[k]=v});conn.send({type:'welcome',yourId:conn.peer,users})});conn.on('data',data=>{if(data.type==='identify'){S.online.set(conn.peer,{nick:data.nick,hue:data.hue});relay(conn,{type:'join',id:conn.peer,nick:data.nick,hue:data.hue});sysMsg(data.nick+' ПРИБЫЛ В СЕКТОР','join');refreshUsers()}else{relay(conn,data);handleData(data,conn.peer)}});conn.on('close',()=>{S.conns=S.conns.filter(c=>c!==conn);const info=S.online.get(conn.peer);if(info){S.online.delete(conn.peer);relay(null,{type:'leave',id:conn.peer,nick:info.nick});sysMsg(info.nick+' ПОКИНУЛ СЕКТОР','leave');refreshUsers()}});}
-function relay(exclude,data){S.conns.forEach(c=>{if(c!==exclude&&c.open)c.send(data)})}
-function setupClientConn(conn){S.hostConn=conn;conn.on('open',()=>{conn.send({type:'identify',nick:S.nick,hue:S.myHue})});conn.on('data',data=>{handleData(data)});conn.on('close',()=>{updateStatus('offline','КАНАЛ ПРЕРВАН');$('reconnectBar').style.display='block'});}
-function handleData(data,fromPeer){switch(data.type){case 'welcome':if(data.users)Object.entries(data.users).forEach(([k,v])=>S.online.set(k,v));S.online.set(S.myId,{nick:S.nick,hue:S.myHue});updateStatus('online','СВЯЗЬ УСТАНОВЛЕНА');refreshUsers();sysMsg('ВЫ ПРИБЫЛИ В СЕКТОР: '+S.room,'join');break;case 'join':S.online.set(data.id,{nick:data.nick,hue:data.hue});refreshUsers();break;case 'leave':S.online.delete(data.id);refreshUsers;break;case 'message':const info=S.online.get(data.from)||{nick:'НЕИЗВЕСТНЫЙ',hue:0};addMsg(data.from,info.nick,info.hue,data.text,data.ts,data.id);break;case 'recall':recallMsgUI(data.msgId);break;case 'typing':const ti=S.online.get(data.from);if(ti)showTypingStatus(ti.nick);break;}}
-function sendMsg(){playClickSound();const text=$('chatInput').value.trim().toUpperCase();if(!text)return;if(!S.isHost&&(!S.hostConn||!S.hostConn.open)){toast('НЕТ СВЯЗИ');return}const id=Date.now().toString(36)+Math.random().toString(36).slice(2,7);const ts=Date.now();const data={type:'message',from:S.myId,text,ts,id};addMsg(S.myId,S.nick,S.myHue,text,ts,id,true);if(S.isHost)relay(null,data);else S.hostConn.send(data);$('chatInput').value='';$('chatInput').focus();}
-function recallMsg(msgId){const data={type:'recall',msgId,from:S.myId};if(S.isHost)relay(null,data);else if(S.hostConn?.open)S.hostConn.send(data);recallMsgUI(msgId);}
-function recallMsgUI(msgId){const el=document.querySelector(`[data-mid="${msgId}"]`);if(!el||el.dataset.recalled)return;el.innerHTML='<span class="msg-recalled">— ШИФРОВКА ИЗЪЯТА —</span>';el.dataset.recalled='1';}
-function addMsg(fromId,nick,hue,text,ts,id,isSelf){const area=$('msgArea');const div=document.createElement('div');div.className='msg-line';div.dataset.mid=id||'';div.dataset.from=fromId||'';const t=new Date(ts).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});const c=`hsl(${hue},80%,35%)`;div.innerHTML=`<span class="msg-ts">[${t}]</span> &lt;<span class="msg-nick" style="color:${c}">${esc(nick)}</span>&gt; ${esc(text)}`;div.oncontextmenu=e=>{e.preventDefault();showCtx(e.clientX,e.clientY,[{label:'КОПИРОВАТЬ',action:()=>navigator.clipboard.writeText(text).catch(()=>{})},{label:'ИЗЪЯТЬ',action:()=>recallMsg(id)}]);};area.appendChild(div);area.scrollTop=area.scrollHeight;}
-function sysMsg(text,type){const area=$('msgArea');const div=document.createElement('div');div.className='msg-line msg-sys';div.textContent='*** ' + text;area.appendChild(div);area.scrollTop=area.scrollHeight;}
-function showTypingStatus(nick){$('sbStatus').innerHTML='<span style="color:var(--gold)">●</span> '+nick+' ПЕЧАТАЕТ...';clearTimeout(S._tt);S._tt=setTimeout(()=>{updateStatus('online','СВЯЗЬ УСТАНОВЛЕНА')},2500);}
-function onChatInput(){playTypeSound();if($('chatInput').value.trim()){const data={type:'typing',from:S.myId};if(S.isHost)relay(null,data);else if(S.hostConn?.open)S.hostConn.send(data);}}
-function updateStatus(state,text){const dot=state==='online'?'<span style="color:#00AA00">●</span>':state==='connecting'?'<span style="color:var(--gold)">●</span>':'<span style="color:#A50000">●</span>';$('sbStatus').innerHTML=dot+' '+text;refreshUsers();}
-function refreshUsers(){const n=S.online.size;$('userCount').textContent=n;$('sbUsers').textContent=n+' ЕДИНИЦ';const body=$('userListBody');body.innerHTML='';S.online.forEach((info,id)=>{const div=document.createElement('div');div.className='user-list-item';const isSelf=id===S.myId;div.innerHTML=`<span class="dot" style="width:8px;height:8px;border-radius:50%;flex-shrink:0;background:hsl(${info.hue},80%,50%)"></span><span style="color:hsl(${info.hue},70%,30%)">${esc(info.nick)}${isSelf?' (ВЫ)':''}</span>`;body.appendChild(div);});}
-function tryReconnect(){playClickSound();$('reconnectBar').style.display='none';if(S.peer)try{S.peer.destroy()}catch(e){};S.peer=null;S.conns=[];S.hostConn=null;S.peerReady=false;S.online.clear();updateStatus('connecting','ПЕРЕПОДКЛЮЧЕНИЕ...');tryAsHost(PFX+S.room)}
-function showCtx(x,y,items){const m=$('ctxMenu');m.innerHTML='';items.forEach(item=>{const d=document.createElement('div');d.className='ctx-item';d.textContent=item.label;if(item.action)d.onclick=()=>{$('ctxMenu').style.display='none';item.action()};m.appendChild(d)});m.style.display='block';m.style.left=Math.min(x,innerWidth-m.offsetWidth-4)+'px';m.style.top=Math.min(y,innerHeight-m.offsetHeight-4)+'px';}
-function toast(msg){showCtx(innerWidth/2-60,80,[{label:msg}]);setTimeout(()=>{$('ctxMenu').style.display='none'},2500)}
-function esc(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML}
+function updateClock() {
+  $('titleClock').textContent = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+}
+
+/* === CONNECT === */
+function doConnect() {
+  audio(); playClick();
+  var nick = $('nickInput').value.trim().toUpperCase();
+  var room = $('roomInput').value.trim().toUpperCase();
+  if (!nick || !room) { toast('ENTER POZIVNOY I SEKTOR'); return; }
+
+  S.nick = nick;
+  S.room = room;
+  S.myHue = Math.floor(Math.random() * 30);
+  S.retryCount = 0;
+  localStorage.setItem('s60-nick', nick);
+  localStorage.setItem('s60-room', room);
+
+  $('connectBtn').disabled = true;
+  $('connectBtn').textContent = '[ ... ]';
+  S.connecting = true;
+
+  updateStatus('connecting', 'USTANOVLENIE SVYZI...');
+  sysMsg('POPYTKA USTANOVIT SVYAZ S SEKTOROM: ' + room, 'join');
+
+  clearTimeout(S.connectTimer);
+  S.connectTimer = setTimeout(function() {
+    if (S.connecting) { playErr(); onConnFailed(); }
+  }, CONN_TIMEOUT);
+
+  tryAsHost(PFX + room);
+}
+
+function tryAsHost(hid) {
+  var peer = new Peer(hid, { config: { iceServers: ICE } });
+  S.peer = peer;
+  S.isHost = true;
+
+  peer.on('open', function(id) {
+    S.peerReady = true;
+    S.myId = id;
+    S.online.set(id, { nick: S.nick, hue: S.myHue });
+    onConnected();
+    sysMsg('SEKTOR OTKRYT: ' + S.room, 'join');
+    sysMsg('VY — UZEL SVYAZI (KOMMISSAR)', 'join');
+    clearTimeout(S.connectTimer);
+    S.connecting = false;
+  });
+
+  peer.on('connection', function(conn) { setupHostConn(conn); });
+
+  peer.on('error', function(err) {
+    console.warn('[Host]', err.type, err.message);
+    if (err.type === 'unavailable-id') {
+      // Someone else is host — connect as client
+      try { peer.destroy(); } catch(e) {}
+      tryAsClient();
+    } else if (err.type === 'network' || err.type === 'server-error' || err.type === 'socket-error') {
+      try { peer.destroy(); } catch(e) {}
+      // Retry as client
+      tryAsClient();
+    } else {
+      playErr();
+      sysMsg('OSHIBKA: ' + err.type, 'error');
+      onConnFailed();
+    }
+  });
+}
+
+function tryAsClient() {
+  var peer = new Peer(undefined, { config: { iceServers: ICE } });
+  S.peer = peer;
+  S.isHost = false;
+
+  peer.on('open', function(id) {
+    S.peerReady = true;
+    S.myId = id;
+    updateStatus('connecting', 'POISK UZLA SVYAZI...');
+
+    var conn = peer.connect(PFX + S.room, {
+      reliable: true,
+      metadata: { nick: S.nick, hue: S.myHue }
+    });
+
+    if (!conn) { onConnFailed(); return; }
+    setupClientConn(conn);
+  });
+
+  peer.on('error', function(err) {
+    console.warn('[Client]', err.type, err.message);
+    if (err.type === 'peer-unavailable') {
+      // No host — become the host
+      try { peer.destroy(); } catch(e) {}
+      S.peer = null;
+      setTimeout(function() {
+        var p2 = new Peer(PFX + S.room, { config: { iceServers: ICE } });
+        S.peer = p2;
+        S.isHost = true;
+        p2.on('open', function(id) {
+          S.peerReady = true;
+          S.myId = id;
+          S.online.set(id, { nick: S.nick, hue: S.myHue });
+          onConnected();
+          sysMsg('SOZDAN NOVY SEKTOR: ' + S.room, 'join');
+          sysMsg('VY — UZEL SVYAZI (KOMMISSAR)', 'join');
+          clearTimeout(S.connectTimer);
+          S.connecting = false;
+        });
+        p2.on('connection', function(conn) { setupHostConn(conn); });
+        p2.on('error', function() { onConnFailed(); });
+      }, 500);
+    } else if (S.retryCount < MAX_RETRIES) {
+      S.retryCount++;
+      sysMsg('POPYTKA ' + S.retryCount + '/' + MAX_RETRIES + '...', 'error');
+      setTimeout(function() { tryAsClient(); }, 2000 * S.retryCount);
+    } else {
+      onConnFailed();
+    }
+  });
+}
+
+function onConnFailed() {
+  playErr();
+  clearTimeout(S.connectTimer);
+  S.connecting = false;
+  updateStatus('offline', 'SVYAZ PRERVANA');
+  sysMsg('NE UDALOS PODKLYUCHITSYA K SEKTORU: ' + S.room, 'error');
+  sysMsg('PROVERITE SOEDINENIE I POVTORITE', 'error');
+  $('reconnectBar').style.display = 'block';
+  resetConnectBtn();
+}
+
+function resetConnectBtn() {
+  $('connectBtn').disabled = false;
+  $('connectBtn').textContent = '[ VKhOD ]';
+}
+
+function onConnected() {
+  $('winTitle').textContent = 'S60 — SEKTOR: ' + S.room;
+  $('sbRoom').textContent = 'SEKTOR: ' + S.room;
+  $('reconnectBar').style.display = 'none';
+  $('connectBtn').style.display = 'none';
+  $('disconnectBtn').style.display = '';
+  $('nickInput').disabled = true;
+  $('roomInput').disabled = true;
+  $('chatInput').focus();
+  updateStatus('online', 'SVYAZ USTANOVLENA');
+  refreshUsers();
+  resetConnectBtn();
+  S.connecting = false;
+  clearTimeout(S.connectTimer);
+}
+
+/* === DISCONNECT === */
+function doDisconnect() { playClick(); disconnect(); sysMsg('SVYAZ ZAVERSHENA', 'leave'); }
+
+function disconnect() {
+  // Close all connections
+  if (S.isHost) {
+    for (var i = 0; i < S.conns.length; i++) { try { S.conns[i].close(); } catch(e) {} }
+  } else if (S.hostConn) {
+    try { S.hostConn.close(); } catch(e) {}
+  }
+  if (S.peer) { try { S.peer.destroy(); } catch(e) {} }
+
+  // Reset
+  S.peer = null;
+  S.conns = [];
+  S.hostConn = null;
+  S.isHost = false;
+  S.peerReady = false;
+  S.online.clear();
+  S.connecting = false;
+  S.retryCount = 0;
+  clearTimeout(S.connectTimer);
+
+  // UI
+  updateStatus('offline', 'OZHIDANIE');
+  $('connectBtn').style.display = '';
+  $('disconnectBtn').style.display = 'none';
+  $('nickInput').disabled = false;
+  $('roomInput').disabled = false;
+  $('reconnectBar').style.display = 'none';
+  refreshUsers();
+}
+
+/* === HOST CONN === */
+function setupHostConn(conn) {
+  S.conns.push(conn);
+
+  conn.on('open', function() {
+    var users = {};
+    S.online.forEach(function(v, k) { users[k] = v; });
+    try { conn.send({ type: 'welcome', yourId: conn.peer, users: users }); } catch(e) {}
+  });
+
+  conn.on('data', function(data) {
+    if (!data || !data.type) return;
+    if (data.type === 'identify') {
+      S.online.set(conn.peer, { nick: data.nick, hue: data.hue });
+      relay(conn, { type: 'join', id: conn.peer, nick: data.nick, hue: data.hue });
+      sysMsg(data.nick + ' PRIBYL V SEKTOR', 'join');
+      refreshUsers();
+    } else {
+      relay(conn, data);
+      handleData(data, conn.peer);
+    }
+  });
+
+  conn.on('close', function() {
+    var idx = S.conns.indexOf(conn);
+    if (idx >= 0) S.conns.splice(idx, 1);
+    var info = S.online.get(conn.peer);
+    if (info) {
+      S.online.delete(conn.peer);
+      relay(null, { type: 'leave', id: conn.peer, nick: info.nick });
+      sysMsg(info.nick + ' POKINUL SEKTOR', 'leave');
+      refreshUsers();
+    }
+  });
+
+  conn.on('error', function(err) { console.warn('[conn]', err.type || err); });
+}
+
+function relay(exclude, data) {
+  for (var i = 0; i < S.conns.length; i++) {
+    var c = S.conns[i];
+    if (c !== exclude && c.open) { try { c.send(data); } catch(e) {} }
+  }
+}
+
+/* === CLIENT CONN === */
+function setupClientConn(conn) {
+  S.hostConn = conn;
+
+  conn.on('open', function() {
+    try { conn.send({ type: 'identify', nick: S.nick, hue: S.myHue }); } catch(e) {}
+    clearTimeout(S.connectTimer);
+    S.connecting = false;
+  });
+
+  conn.on('data', function(data) {
+    if (data && data.type) handleData(data);
+  });
+
+  conn.on('close', function() {
+    playErr();
+    updateStatus('offline', 'KANAL PRERVAN');
+    $('reconnectBar').style.display = 'block';
+    sysMsg('SVYAZ S UZLOM POTERYANA', 'error');
+  });
+
+  conn.on('error', function() { onConnFailed(); });
+}
+
+/* === DATA HANDLER === */
+function handleData(data) {
+  switch (data.type) {
+    case 'welcome':
+      if (data.users) {
+        var keys = Object.keys(data.users);
+        for (var i = 0; i < keys.length; i++) {
+          S.online.set(keys[i], data.users[keys[i]]);
+        }
+      }
+      S.online.set(S.myId, { nick: S.nick, hue: S.myHue });
+      updateStatus('online', 'SVYAZ USTANOVLENA');
+      refreshUsers();
+      sysMsg('VY PRIBYLI V SEKTOR: ' + S.room, 'join');
+      $('connectBtn').style.display = 'none';
+      $('disconnectBtn').style.display = '';
+      $('nickInput').disabled = true;
+      $('roomInput').disabled = true;
+      S.connecting = false;
+      clearTimeout(S.connectTimer);
+      break;
+    case 'join':
+      S.online.set(data.id, { nick: data.nick, hue: data.hue });
+      refreshUsers();
+      break;
+    case 'leave':
+      S.online.delete(data.id);
+      refreshUsers();
+      break;
+    case 'message':
+      var info = S.online.get(data.from) || { nick: 'NEIZVESTNYY', hue: 0 };
+      addMsg(data.from, info.nick, info.hue, data.text, data.ts, data.id);
+      break;
+    case 'recall':
+      recallMsgUI(data.msgId);
+      break;
+    case 'typing':
+      var ti = S.online.get(data.from);
+      if (ti) showTyping(ti.nick);
+      break;
+  }
+}
+
+/* === SEND === */
+function sendMsg() {
+  playSend();
+  var text = $('chatInput').value.trim().toUpperCase();
+  if (!text) return;
+  if (!S.isHost && (!S.hostConn || !S.hostConn.open)) { toast('NET SVYAZI'); return; }
+
+  var id = Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  var ts = Date.now();
+  var data = { type: 'message', from: S.myId, text: text, ts: ts, id: id };
+
+  addMsg(S.myId, S.nick, S.myHue, text, ts, id, true);
+
+  if (S.isHost) {
+    relay(null, data);
+  } else {
+    try { S.hostConn.send(data); } catch(e) { toast('ERROR PRI PEREDACHE'); }
+  }
+
+  $('chatInput').value = '';
+  $('chatInput').focus();
+}
+
+/* === RECALL === */
+function recallMsg(mid) {
+  var data = { type: 'recall', msgId: mid, from: S.myId };
+  if (S.isHost) { relay(null, data); }
+  else if (S.hostConn && S.hostConn.open) { try { S.hostConn.send(data); } catch(e) {} }
+  recallMsgUI(mid);
+}
+function recallMsgUI(mid) {
+  var el = document.querySelector('[data-mid="' + mid + '"]');
+  if (!el || el.dataset.recalled) return;
+  el.innerHTML = '<span class="msg-recalled">— IZ"YATO KONTROLEM —</span>';
+  el.dataset.recalled = '1';
+}
+
+/* === UI === */
+function addMsg(fromId, nick, hue, text, ts, id) {
+  var area = $('msgArea');
+  var div = document.createElement('div');
+  div.className = 'msg-line';
+  div.dataset.mid = id || '';
+  div.dataset.from = fromId || '';
+  var t = new Date(ts).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+  var c = 'hsl(' + hue + ',70%,30%)';
+  div.innerHTML =
+    '<span class="msg-ts">[' + t + ']</span> ' +
+    '&lt;<span class="msg-nick" style="color:' + c + '">' + esc(nick) + '</span>&gt; ' +
+    esc(text);
+  div.oncontextmenu = function(e) {
+    e.preventDefault();
+    showCtx(e.clientX, e.clientY, [
+      { label: 'KOPIROVAT', action: function() {
+        if (navigator.clipboard) navigator.clipboard.writeText(text).catch(function(){});
+      }},
+      { label: 'IZ"YAT', action: function() { recallMsg(id); } }
+    ]);
+  };
+  area.appendChild(div);
+  area.scrollTop = area.scrollHeight;
+}
+
+function sysMsg(text, type) {
+  var area = $('msgArea');
+  var div = document.createElement('div');
+  if (type === 'boot') {
+    div.className = 'msg-line boot-line';
+    div.style.color = '#5a5a4a';
+  } else {
+    div.className = 'msg-line msg-sys';
+  }
+  div.textContent = '*** ' + text;
+  area.appendChild(div);
+  area.scrollTop = area.scrollHeight;
+}
+
+function showTyping(nick) {
+  $('sbStatus').innerHTML = '<span style="color:var(--gold)">&#9679;</span> ' + esc(nick) + ' PISHET...';
+  clearTimeout(S._tt);
+  S._tt = setTimeout(function() { updateStatus('online', 'SVYAZ USTANOVLENA'); }, 2500);
+}
+
+function onChatInput() {
+  playType();
+  if ($('chatInput').value.trim()) {
+    var data = { type: 'typing', from: S.myId };
+    if (S.isHost) { relay(null, data); }
+    else if (S.hostConn && S.hostConn.open) { try { S.hostConn.send(data); } catch(e) {} }
+  }
+}
+
+function updateStatus(state, text) {
+  var dot = state === 'online'
+    ? '<span style="color:#4a8a4a">&#9679;</span>'
+    : state === 'connecting'
+      ? '<span class="pulse-dot" style="color:var(--gold)">&#9679;</span>'
+      : '<span style="color:#8a2020">&#9679;</span>';
+  $('sbStatus').innerHTML = dot + ' ' + text;
+  refreshUsers();
+}
+
+function refreshUsers() {
+  var n = S.online.size;
+  $('sbUsers').textContent = n + ' ED.';
+  var body = $('userListBody');
+  body.innerHTML = '';
+  if (n === 0) {
+    body.innerHTML = '<div style="padding:8px;color:#888;font-size:11px;text-align:center;font-style:italic">— pusto —</div>';
+    return;
+  }
+  S.online.forEach(function(info, id) {
+    var div = document.createElement('div');
+    div.className = 'user-list-item';
+    var isSelf = (id === S.myId);
+    div.innerHTML =
+      '<span style="width:7px;height:7px;flex-shrink:0;background:hsl(' + info.hue + ',60%,40%)"></span>' +
+      '<span style="color:hsl(' + info.hue + ',60%,25%)">' + esc(info.nick) + (isSelf ? ' (VY)' : '') + '</span>';
+    body.appendChild(div);
+  });
+}
+
+/* === RECONNECT === */
+function tryReconnect() {
+  playClick();
+  $('reconnectBar').style.display = 'none';
+  try { if (S.peer) S.peer.destroy(); } catch(e) {}
+  S.peer = null;
+  S.conns = [];
+  S.hostConn = null;
+  S.peerReady = false;
+  S.online.clear();
+  S.connecting = false;
+  S.retryCount = 0;
+  clearTimeout(S.connectTimer);
+  updateStatus('connecting', 'VOSSTANOVLENIE SVYZI...');
+  sysMsg('POPYTKA VOSSTANOVLENIYA KANALА...', 'join');
+  setTimeout(function() { doConnect(); }, 300);
+}
+
+/* === CTX MENU === */
+function showCtx(x, y, items) {
+  var m = $('ctxMenu');
+  m.innerHTML = '';
+  for (var i = 0; i < items.length; i++) {
+    (function(item) {
+      var d = document.createElement('div');
+      d.className = 'ctx-item';
+      d.textContent = item.label;
+      if (item.action) {
+        d.onclick = function() { $('ctxMenu').style.display = 'none'; item.action(); };
+      }
+      m.appendChild(d);
+    })(items[i]);
+  }
+  m.style.display = 'block';
+  m.style.left = Math.min(x, innerWidth - 170) + 'px';
+  m.style.top = Math.min(y, innerHeight - items.length * 24 - 10) + 'px';
+}
+
+function toast(msg) {
+  showCtx(innerWidth / 2 - 60, 80, [{ label: msg }]);
+  setTimeout(function() { $('ctxMenu').style.display = 'none'; }, 2500);
+}
+
+/* === ESCAPE === */
+function esc(s) {
+  var d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
 </script>
 </body>
 </html>
